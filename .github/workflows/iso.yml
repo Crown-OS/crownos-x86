@@ -1,0 +1,48 @@
+name: Publish x86 installation media
+on:
+  push:
+    tags: ['iso-v*']
+permissions:
+  contents: read
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Check and mirror the official CrownOS ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=${GITHUB_REF_NAME#iso-}
+          [[ $version =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          origin=Crown-OS/crownos-iso
+          gh release download "$version" --repo "$origin" --pattern SHA256SUMS
+          read -r digest iso < SHA256SUMS
+          [[ $digest =~ ^[0-9a-f]{64}$ && $iso =~ ^crownos-[0-9.]+-x86_64\.iso$ ]]
+          url="https://download.crownos.org/$iso"
+          curl -fLSs --retry 3 "$url" -o "$iso" ||
+            curl -fLSs --retry 3 "https://downloads.sourceforge.net/project/crownos/$version/$iso" -o "$iso"
+          printf '%s  %s\n' "$digest" "$iso" | sha256sum --strict --check -
+          if (( $(stat -c %s "$iso") >= 2147483648 )); then
+            split --bytes=1900MiB -d "$iso" "$iso.part"
+            test "$(cat "$iso".part* | sha256sum | cut -d' ' -f1)" = "$digest"
+            files=("$iso".part*)
+          else
+            files=("$iso")
+          fi
+          cat > notes.md <<NOTES
+          [Download the complete x86-64 ISO]($url) · [Official signature and verification instructions](https://github.com/$origin/releases/tag/$version)
+
+          SHA-256 \`$digest\`
+
+          If you use the split GitHub download, save all parts in an empty folder and run
+
+              cat $iso.part* > $iso
+              echo '$digest  $iso' | sha256sum -c -
+
+          Write the complete verified ISO to your installation media.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "CrownOS $version for x86-64" --notes-file notes.md "${files[@]}"

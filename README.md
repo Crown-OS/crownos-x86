@@ -11,9 +11,12 @@ before it installs a tuned profile.
 pointers and enables `-fno-plt`. `config/exclude-packages.list` leaves the
 current boot manager in place.
 
-Each `profiles-v*` release mirrors all 16 verified archives from the base.
-Extract one archive and run `./crown-migrate plan` as your usual user.
-See the [user guide](https://github.com/Crown-OS/crownos/blob/main/platforms/README.md)
-and [build and release instructions](https://github.com/Crown-OS/crownos/blob/main/docs/platforms.md).
+The release page provides the official x86-64 ISO. Use the full download
+link, or join the numbered parts and check the hash before writing a USB drive.
+The `iso-v*` job checks the original digest and the reassembled image.
+
+For an existing Linux system, use the
+[base release](https://github.com/Crown-OS/crownos/releases) and
+[profile guide](https://github.com/Crown-OS/crownos/blob/main/platforms/README.md).
 
 Licensed under [Apache 2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT).
