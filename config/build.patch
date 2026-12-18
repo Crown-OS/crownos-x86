@@ -1,0 +1,9 @@
+--- a/makepkg.conf.in
++++ b/makepkg.conf.in
+@@ -16,5 +16,5 @@
+ [[ $CARCH == @ARCH@ ]] || { echo "CrownOS requires @ARCH@" >&2; return 1; }
+ export CC=clang CXX=clang++ AR=llvm-ar NM=llvm-nm RANLIB=llvm-ranlib
+-_crown_flags="@CPU_FLAGS@ -O3 -pipe -fno-omit-frame-pointer"
++_crown_flags="@CPU_FLAGS@ -O3 -pipe -fno-omit-frame-pointer -fno-plt -mno-omit-leaf-frame-pointer"
+ _crown_ld="-fuse-ld=lld -Wl,-O2 -Wl,--as-needed"
+ # Clang gives -march precedence over -mcpu even if it occurs first.
